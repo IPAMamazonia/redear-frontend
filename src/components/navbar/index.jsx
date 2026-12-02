@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@/components';
+import { SegmentedControl, AuthNavActions } from '@/components';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { scrollToAnchor } from '@/helpers/scroll-to-anchor';
 import { useTranslation } from '@/i18n';
@@ -18,11 +18,19 @@ export function Navbar() {
   const menuButtonRef = useRef(null);
   const { language, t, setLanguage } = useTranslation();
 
-  useClickOutside(navRef, () => setMobileMenuOpen(false), mobileMenuOpen);
+  /** Fecha o menu mobile. */
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
+  /** Alterna a abertura do menu mobile. */
+  const toggleMobileMenu = () => setMobileMenuOpen((open) => !open);
+
+  useClickOutside(navRef, closeMobileMenu, mobileMenuOpen);
+
+  /** Escape fecha o menu mobile e devolve o foco ao botão. */
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
 
+    /** Fecha o menu ao pressionar Escape. */
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       setMobileMenuOpen(false);
@@ -43,16 +51,19 @@ export function Navbar() {
     { href: '#parceiros', label: t('nav.partners') },
   ];
 
+  /** Ativa a sombra da navbar após 50px de scroll. */
   useEffect(() => {
+    /** Atualiza o estado visual conforme a posição da página. */
     const onScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /** Rola até a âncora e fecha o menu mobile. */
   const handleNav = (e, href) => {
     e.preventDefault();
     scrollToAnchor(href);
-    setMobileMenuOpen(false);
+    closeMobileMenu();
   };
 
   return (
@@ -74,7 +85,7 @@ export function Navbar() {
         ref={menuButtonRef}
         type="button"
         className="md:hidden flex flex-col gap-[5px] cursor-pointer bg-transparent border-none p-[5px]"
-        onClick={() => setMobileMenuOpen((open) => !open)}
+        onClick={toggleMobileMenu}
         aria-label={t('nav.menu')}
         aria-expanded={mobileMenuOpen}
         aria-controls="mobile-nav"
@@ -120,6 +131,10 @@ export function Navbar() {
             </a>
           </li>
         ))}
+
+        <li className="list-none md:ml-2">
+          <AuthNavActions onNavigate={closeMobileMenu} />
+        </li>
 
         <li className="mt-auto pt-6 w-full md:mt-0 md:pt-0 md:w-auto list-none">
           <div role="group" aria-label={t('common.language')}>

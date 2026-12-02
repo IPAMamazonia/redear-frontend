@@ -6,8 +6,8 @@ const INPUT_CLASS = `px-5 py-3 border border-black/10 rounded-[10px] text-sm bg-
  *
  * @param {object} props - Todas as props nativas de <input>.
  */
-export function FormInput(props) {
-  return <input className={`FormInputComponent ${INPUT_CLASS}`} {...props} />;
+export function FormInput({ className = '', ...props }) {
+  return <input className={`FormInputComponent ${INPUT_CLASS} ${className}`} {...props} />;
 }
 
 /**
@@ -15,6 +15,8 @@ export function FormInput(props) {
  *
  * @param {object} props - Todas as props nativas de <textarea>.
  */
-export function FormTextarea(props) {
-  return <textarea className={`FormTextareaComponent ${INPUT_CLASS} min-h-[120px] resize-y`} {...props} />;
+export function FormTextarea({ className = '', ...props }) {
+  return (
+    <textarea className={`FormTextareaComponent ${INPUT_CLASS} min-h-[120px] resize-y ${className}`} {...props} />
+  );
 }

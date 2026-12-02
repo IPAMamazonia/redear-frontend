@@ -12,9 +12,10 @@ import { formatBytes } from '../utils/download';
  * @param {{code: string, messageKey: string}|null} props.error - Erro da exportação.
  * @param {object|null} props.result - Resultado bem-sucedido.
  * @param {() => void} props.onRetry
+ * @param {string} [props.retryLabel] - Rótulo já traduzido da ação principal.
  * @param {() => void} props.onDownloadAgain
  */
-export function ExportFeedback({ formError, error, result, onRetry, onDownloadAgain }) {
+export function ExportFeedback({ formError, error, result, onRetry, retryLabel, onDownloadAgain }) {
   const { t, getLocale } = useTranslation();
   const locale = getLocale();
 
@@ -48,7 +49,7 @@ export function ExportFeedback({ formError, error, result, onRetry, onDownloadAg
         className="mt-5"
         message={t(error.messageKey)}
         onRetry={onRetry}
-        retryLabel={t('exportData.retry')}
+        retryLabel={retryLabel ?? t('exportData.retry')}
       />
     );
   }

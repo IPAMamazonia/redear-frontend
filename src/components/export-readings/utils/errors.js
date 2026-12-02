@@ -1,4 +1,5 @@
 import { ExportApiError } from '@/API/APIService';
+import { SESSION_INVALID_CODES, authErrorKey } from '@/components/auth/utils/errors';
 
 const ERROR_KEYS = {
   BODY_REQUIRED: 'exportData.errors.BODY_REQUIRED',
@@ -20,10 +21,28 @@ const ERROR_KEYS = {
   UNKNOWN: 'exportData.errors.UNKNOWN',
 };
 
+/** Indica que a exportação falhou por falta de sessão válida. */
+function isAuthError(error) {
+  return (
+    error?.status === 401 ||
+    error?.status === 403 ||
+    SESSION_INVALID_CODES.has(error?.code)
+  );
+}
+
 /** Converte erros de fetch/API em um objeto consumível pela UI. */
 export function toExportError(error) {
   if (error?.name === 'AbortError') {
     return { code: 'CANCELLED', messageKey: ERROR_KEYS.CANCELLED };
+  }
+
+  if (isAuthError(error)) {
+    const code = SESSION_INVALID_CODES.has(error?.code) ? error.code : 'UNAUTHORIZED';
+    return {
+      code: 'AUTH_REQUIRED',
+      messageKey: authErrorKey(code),
+      status: error.status,
+    };
   }
 
   if (error instanceof ExportApiError) {
