@@ -1,4 +1,5 @@
 export * from './about';
+export * from './auth';
 export * from './chart';
 export * from './contact';
 export * from './export-readings';
