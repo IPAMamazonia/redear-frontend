@@ -1,4 +1,5 @@
 import { baseBackEnd } from './baseBackend';
+import { authFetchUrl } from './authFetch';
 import { t } from '@/i18n/translate';
 
 /**
@@ -9,6 +10,7 @@ import { t } from '@/i18n/translate';
  * porém o sucesso é um stream CSV.
  */
 class ExportApiError extends Error {
+  /** Cria erro de exportação com code/status/details para a UI. */
   constructor(code, message, status, details = null) {
     super(message);
     this.name = 'ExportApiError';
@@ -60,8 +62,11 @@ export function buildExportFilename(metadata) {
   return `${parts.join('_')}.csv`;
 }
 
+/** Fachada HTTP da aplicação (sensores, leituras e exportação). */
 class APIService {
   /**
+   * Guarda o token opcional usado pelo helper de headers.
+   *
    * @param {Object}        [config]                Configuration object for APIService
    * @param {string}        [config.token='']       Authorization token (when implemented)
    *
@@ -116,6 +121,7 @@ class APIService {
 
   // ─── Sensor Methods ──────────────────────────────────────────────────────
 
+  /** Lista sensores disponíveis para os filtros. */
   async fetchSensors() {
     return this._fetchJson(`${baseBackEnd}/v1/sensors`, {
       method: 'GET',
@@ -140,6 +146,7 @@ class APIService {
   async fetchSensorReadings(params) {
     const query = new URLSearchParams();
 
+    /** Serializa arrays como CSV e ignora filtros vazios. */
     Object.entries(params).forEach(([key, value]) => {
       if (value == null || value === '') return;
       if (Array.isArray(value)) {
@@ -177,7 +184,8 @@ class APIService {
    * }>}
    */
   async exportSensorReadings(filters, { signal, onProgress } = {}) {
-    const res = await fetch(`${baseBackEnd}/v1/sensor-readings/export`, {
+    // Rota autenticada: usa o mesmo Bearer/refresh/retry das demais chamadas.
+    const res = await authFetchUrl(`${baseBackEnd}/v1/sensor-readings/export`, {
       method: 'POST',
       headers: this._headers('application/json'),
       body: JSON.stringify(filters),
